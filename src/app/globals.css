@@ -1,26 +1,96 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f6f3;
+  --foreground: #122017;
+  --card: #ffffff;
+  --card-foreground: #122017;
+  --popover: #ffffff;
+  --popover-foreground: #122017;
+  --primary: #1f5c45;
+  --primary-foreground: #f3f7f4;
+  --secondary: #dbe8df;
+  --secondary-foreground: #163425;
+  --muted: #e8efe9;
+  --muted-foreground: #5d6f63;
+  --accent: #edf3ef;
+  --accent-foreground: #1a3527;
+  --destructive: #b84b3a;
+  --destructive-foreground: #fff5f2;
+  --border: rgba(18, 32, 23, 0.12);
+  --input: rgba(18, 32, 23, 0.09);
+  --ring: rgba(31, 92, 69, 0.28);
+  --chart-1: #1f5c45;
+  --chart-2: #3a7a5f;
+  --chart-3: #689680;
+  --chart-4: #8fb2a0;
+  --chart-5: #b8cec1;
+  --radius: 1rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(circle at top left, rgba(143, 178, 160, 0.24), transparent 28%),
+    radial-gradient(circle at top right, rgba(31, 92, 69, 0.1), transparent 24%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(244, 246, 243, 0.96));
+}
+
+::selection {
+  background: rgba(31, 92, 69, 0.18);
+}
+
+@utility container-shell {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility panel-surface {
+  @apply rounded-[28px] border border-white/70 bg-white/92 shadow-[0_20px_70px_rgba(16,24,20,0.08)] backdrop-blur;
+}
+
+@utility subtle-grid {
+  background-image:
+    linear-gradient(rgba(18, 32, 23, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 32, 23, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
