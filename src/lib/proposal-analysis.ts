@@ -481,6 +481,212 @@ export const mockJsonResponse = {
   data: demoAnalysis,
 };
 
+export function cloneProposalAnalysis(analysis: ProposalAnalysis): ProposalAnalysis {
+  return JSON.parse(JSON.stringify(analysis)) as ProposalAnalysis;
+}
+
+export function buildProposalEmail(analysis: ProposalAnalysis) {
+  return [
+    `Proposal: ${analysis.proposalDocument.title}`,
+    ``,
+    `Prepared by: ${analysis.proposalDocument.preparedBy}`,
+    `Prepared for: ${analysis.proposalDocument.preparedFor}`,
+    `Target timeline: ${analysis.proposalDocument.targetTimeline}`,
+    `Estimated total: ${analysis.proposalDocument.currency} ${analysis.proposalDocument.estimatedTotalCost}`,
+    ``,
+    `Executive summary:`,
+    analysis.proposalPackage.executiveSummary,
+    ``,
+    `Next step:`,
+    analysis.proposalDocument.approvals.nextStep,
+  ].join("\n");
+}
+
+export function buildProposalHtmlDocument(analysis: ProposalAnalysis) {
+  const currencyFormatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: analysis.proposalDocument.currency,
+    maximumFractionDigits: 0,
+  });
+
+  const estimateRows = analysis.proposalDocument.estimatedEffort
+    .map(
+      (item) => `
+        <tr>
+          <td>${item.role}</td>
+          <td>${currencyFormatter.format(item.hourlyRate)}/hr</td>
+          <td>${item.estimatedHours} hrs</td>
+          <td>${currencyFormatter.format(item.estimatedCost)}</td>
+        </tr>
+      `
+    )
+    .join("");
+
+  const paymentRows = analysis.proposalDocument.paymentSchedule
+    .map(
+      (item) => `
+        <tr>
+          <td>${item.label}</td>
+          <td>${item.percentage}%</td>
+          <td>${item.description}</td>
+        </tr>
+      `
+    )
+    .join("");
+
+  const listBlock = (items: string[]) =>
+    `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+
+  const sections = analysis.proposalDocument.sections
+    .map(
+      (section) => `
+        <section>
+          <h3>${section.heading}</h3>
+          ${section.body.map((paragraph) => `<p>${paragraph}</p>`).join("")}
+        </section>
+      `
+    )
+    .join("");
+
+  return `
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>${analysis.proposalDocument.title}</title>
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #1f2937;
+        margin: 40px;
+        line-height: 1.55;
+      }
+      h1, h2, h3 { color: #10231a; margin-bottom: 10px; }
+      h1 { font-size: 28px; }
+      h2 { font-size: 18px; margin-top: 28px; }
+      h3 { font-size: 16px; margin-top: 24px; }
+      p { margin: 0 0 12px; }
+      .hero {
+        border: 1px solid #d5ded7;
+        padding: 24px;
+        border-radius: 18px;
+        background: #f8fbf9;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .meta-card {
+        border: 1px solid #dfe7e1;
+        border-radius: 14px;
+        padding: 14px;
+        background: #ffffff;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #66756d;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+      th, td {
+        border: 1px solid #dfe7e1;
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th { background: #eef3ef; }
+      ul { padding-left: 20px; }
+      .signature {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .signature-card {
+        border: 1px solid #dfe7e1;
+        border-radius: 14px;
+        padding: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="eyebrow">Proposal Document</div>
+      <h1>${analysis.proposalDocument.title}</h1>
+      <p>${analysis.proposalDocument.subtitle}</p>
+      <div class="meta">
+        <div class="meta-card"><div class="eyebrow">Prepared By</div><strong>${analysis.proposalDocument.preparedBy}</strong></div>
+        <div class="meta-card"><div class="eyebrow">Prepared For</div><strong>${analysis.proposalDocument.preparedFor}</strong></div>
+        <div class="meta-card"><div class="eyebrow">Target Timeline</div><strong>${analysis.proposalDocument.targetTimeline}</strong></div>
+      </div>
+    </div>
+
+    <h2>Commercial Summary</h2>
+    <p><strong>${analysis.proposalDocument.pricingBasis}</strong></p>
+    <p>${analysis.proposalDocument.commercialSummary}</p>
+    <p><strong>Estimated Total:</strong> ${currencyFormatter.format(analysis.proposalDocument.estimatedTotalCost)}</p>
+
+    <h2>Effort and Pricing</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Rate</th>
+          <th>Estimated Hours</th>
+          <th>Estimated Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${estimateRows}
+      </tbody>
+    </table>
+
+    <h2>Payment Schedule</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Milestone</th>
+          <th>Percentage</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${paymentRows}
+      </tbody>
+    </table>
+
+    <h2>Commercial Notes</h2>
+    ${listBlock(analysis.proposalDocument.commercialNotes)}
+
+    <h2>Change Control</h2>
+    ${listBlock(analysis.proposalDocument.changeControl)}
+
+    <h2>Proposal Narrative</h2>
+    ${sections}
+
+    <h2>Approvals</h2>
+    <div class="signature">
+      <div class="signature-card">
+        <div class="eyebrow">Provider Signatory</div>
+        <p><strong>${analysis.proposalDocument.approvals.providerSigner}</strong></p>
+      </div>
+      <div class="signature-card">
+        <div class="eyebrow">Client Signatory</div>
+        <p><strong>${analysis.proposalDocument.approvals.clientSigner}</strong></p>
+      </div>
+    </div>
+    <p><strong>Next Step:</strong> ${analysis.proposalDocument.approvals.nextStep}</p>
+  </body>
+</html>
+`;
+}
+
 export function buildMarkdownExport(analysis: ProposalAnalysis) {
   const requirements = analysis.requirements
     .map(
